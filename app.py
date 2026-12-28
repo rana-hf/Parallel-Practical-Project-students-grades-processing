@@ -1,10 +1,14 @@
 import importlib.util
 import json
+import sys
 from pathlib import Path
 import matplotlib.pyplot as plt
 import streamlit as st
 
-BASE_DIR = Path(__file__).parent
+BASE_DIR = Path(__file__).resolve().parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
 DATA_DIR = BASE_DIR / "outputs"
 DATA_DIR.mkdir(exist_ok=True)
 
@@ -12,8 +16,11 @@ st.set_page_config(page_title="Parallel Grades Dashboard", layout="wide")
 
 
 def load_module(filename, name):
+    if name in sys.modules:
+        return sys.modules[name]
     spec = importlib.util.spec_from_file_location(name, BASE_DIR / filename)
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
     spec.loader.exec_module(mod)
     return mod
 
