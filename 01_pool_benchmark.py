@@ -1,7 +1,8 @@
 import csv
 import json
+import multiprocessing as mp
 import time
-from multiprocessing import Pool, cpu_count
+from multiprocessing import cpu_count
 from pathlib import Path
 
 
@@ -54,8 +55,13 @@ def run_benchmark(csv_path="students.csv", chunk_size=10_000, workers=None, out_
     _ = [process_chunk(c) for c in chunks]
     seq_time = time.perf_counter() - t0
 
+    try:
+        ctx = mp.get_context("fork")
+    except ValueError:
+        ctx = mp.get_context()
+
     t1 = time.perf_counter()
-    with Pool(workers) as pool:
+    with ctx.Pool(workers) as pool:
         par_results = pool.map(process_chunk, chunks)
     par_time = time.perf_counter() - t1
 
